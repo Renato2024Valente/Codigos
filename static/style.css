@@ -1,0 +1,53 @@
+\
+:root{
+  --bg0:#0b1220;
+  --bg1:#0e1730;
+  --card:#0f1b33;
+  --border:rgba(255,255,255,.08);
+}
+
+body{
+  background: radial-gradient(1200px 500px at 20% 0%, #1b2a55 0%, transparent 60%),
+              radial-gradient(1000px 500px at 90% 10%, #122a46 0%, transparent 60%),
+              linear-gradient(180deg, var(--bg0), var(--bg1));
+  min-height: 100vh;
+}
+
+.navbar{
+  backdrop-filter: blur(10px);
+  background: rgba(10,14,25,.6) !important;
+  border-bottom: 1px solid var(--border);
+}
+
+.card{
+  background: rgba(15,27,51,.7);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+
+.badge-soft{
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.85);
+}
+
+.btn-glow{
+  box-shadow: 0 8px 25px rgba(13,110,253,.25);
+}
+
+.muted{
+  color: rgba(255,255,255,.65);
+}
+
+.code-wrap pre{
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.cm-s-material-darker.CodeMirror{
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 6px 0;
+  height: 520px;
+  font-size: 14px;
+}

@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+{% block title %}{% if mode == "new" %}Novo{% else %}Editar{% endif %} — Cofre{% endblock %}
+
+{% block head_extra %}
+<!-- CodeMirror 5 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h3 class="mb-0">{% if mode == "new" %}Novo código{% else %}Editar código{% endif %}</h3>
+    <div class="muted">Cole, salve e organize. Compartilhe só quando quiser.</div>
+  </div>
+  <a class="btn btn-outline-light" href="{{ url_for('snippets') }}"><i class="bi bi-arrow-left me-1"></i>Voltar</a>
+</div>
+
+<div class="card rounded-4 p-3">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <label class="form-label">Título</label>
+        <input name="title" class="form-control" value="{{ item.title if item else '' }}" placeholder="Ex.: API Flask - Login" required>
+      </div>
+      <div class="col-12 col-lg-3">
+        <label class="form-label">Linguagem</label>
+        <select class="form-select" name="language" id="languageSelect">
+          {% set lang = item.language if item else 'python' %}
+          {% for opt in ['python','javascript','java','c','cpp','microbit','html','css','sql','bash','json','text'] %}
+            <option value="{{opt}}" {% if lang == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-lg-3">
+        <label class="form-label">Ação</label>
+        <div class="d-grid">
+          <button class="btn btn-primary btn-glow" type="submit">
+            <i class="bi bi-save2 me-1"></i>Salvar
+          </button>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Descrição (opcional)</label>
+        <input name="description" class="form-control" value="{{ item.description if item else '' }}" placeholder="Ex.: Exemplo de autenticação, rotas e banco.">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label d-flex align-items-center justify-content-between">
+          <span>Código</span>
+          <span class="muted small"><i class="bi bi-lightning-charge me-1"></i>Tab para indentar • Ctrl+F para buscar</span>
+        </label>
+
+        <textarea id="codeArea" name="code" class="form-control" rows="12">{{ item.code if item else '' }}</textarea>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block body_extra %}
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/searchcursor.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/search.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.min.js"></script>
+
+<script>
+  const textarea = document.getElementById("codeArea");
+  const languageSelect = document.getElementById("languageSelect");
+
+  function modeFromLang(lang){
+    if(lang === "python") return "python";
+    if(lang === "javascript") return "javascript";
+    if(lang === "java") return "text/x-java";
+    if(lang === "c") return "text/x-csrc";
+    if(lang === "cpp") return "text/x-c++src";
+    if(lang === "microbit") return "javascript"; // MakeCode (JS/TS)
+    if(lang === "html") return "text/html";
+    if(lang === "css") return "css";
+    if(lang === "sql") return "sql";
+    if(lang === "json") return {name:"javascript", json:true};
+    return null;
+  }
+
+  const editor = CodeMirror.fromTextArea(textarea, {
+    lineNumbers: true,
+    theme: "material-darker",
+    indentUnit: 2,
+    tabSize: 2,
+    lineWrapping: true,
+    mode: modeFromLang(languageSelect.value)
+  });
+
+  languageSelect.addEventListener("change", () => {
+    editor.setOption("mode", modeFromLang(languageSelect.value));
+  });
+</script>
+{% endblock %}

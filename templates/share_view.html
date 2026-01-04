@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+{% block title %}Compartilhado — {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+  <div>
+    <span class="badge rounded-pill badge-soft">{{ item.language }}</span>
+    <h3 class="mb-0 mt-2">{{ item.title }}</h3>
+    <div class="muted">Este é um código compartilhado por link.</div>
+  </div>
+  <button class="btn btn-outline-light" onclick="COFRE.copyText(document.getElementById('rawCode').textContent).then(()=>COFRE.toast('Código copiado!'))">
+    <i class="bi bi-clipboard me-1"></i>Copiar
+  </button>
+</div>
+
+{% set hl = item.language %}
+{% if hl == "html" %}{% set hl = "markup" %}{% endif %}
+{% if hl == "microbit" %}{% set hl = "javascript" %}{% endif %}
+
+<div class="card rounded-4 p-3">
+  <div class="code-wrap">
+    <pre class="m-0"><code id="rawCode" class="language-{{ hl }}">{{ item.code | e }}</code></pre>
+  </div>
+
+  {% if item.description %}
+    <div class="muted small mt-3"><i class="bi bi-info-circle me-1"></i>{{ item.description }}</div>
+  {% endif %}
+</div>
+{% endblock %}
